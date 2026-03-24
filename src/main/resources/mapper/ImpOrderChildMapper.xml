@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.oms.mapper.ImpOrderChildMapper">
+    <select id="findOneById" resultType="ImpOrderChild">
+        select * from imp_order_child where id = #{id} ORDER BY id desc
+    </select>
+    <insert id="add" parameterType="ImpOrderChild" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_order_child(
+                                    `imp_child_type`,
+                                    `imp_child_data_switch`,
+                                    `imp_child_data`,
+                                    `main_id`,
+                                    `main_no`,
+                                    `activity_user_id`,
+                                    `user_profile_photo`,
+                                    `user_nickname`,
+                                    `user_phone`,
+                                    `share_user_id`,
+                                    `share_user_profile_photo`,
+                                    `share_user_nickname`,
+                                    `share_user_phone`,
+                                    `create_time`,
+                                    `update_time`)
+        values (
+                #{impChildType},
+                #{impChildDataSwitch},
+                #{impChildData},
+                #{mainId},
+                #{mainNo},
+                #{activityUserId},
+                #{userProfilePhoto},
+                #{userNickname},
+                #{userPhone},
+                #{shareUserId},
+                #{shareUserProfilePhoto},
+                #{shareUserNickname},
+                #{shareUserPhone},
+                now(),
+                now())
+    </insert>
+    <select id="findByMainId" resultType="ImpOrderChild">
+        select * from imp_order_child where main_id = #{id} ORDER BY id
+    </select>
+    <select id="findOneByActivityUserId" resultType="ImpOrderChild">
+        select * from imp_order_child where activity_user_id = #{id}
+        order by id desc
+        limit 1
+    </select>
+    <select id="findMemberList" resultType="ImpOrderChild">
+        select tb01.* from imp_order_child tb01,imp_order tb02 where tb01.main_id = tb02.id and tb02.imp_id = #{impId} and tb01.activity_user_id = #{aUid} and share_user_id != 0 group by tb01.id order by id desc
+    </select>
+    <select id="countByMainId" resultType="int">
+        select count(*) num from imp_order_child where main_id = #{mainId}
+    </select>
+    <select id="findMemberPhotoByMainId" resultType="ImpOrderChild">
+        select tb01.* from imp_order_child tb01,imp_order tb02 where tb01.main_id = tb02.id and tb01.main_id = #{mainId} and tb02.imp_id = #{impId} group by tb01.id order by id
+    </select>
+    <select id="findActiveList" resultType="ImpOrderChild">
+        SELECT
+        tb02.*
+        FROM
+        imp_order tb01,
+        imp_order_child tb02
+        WHERE
+        tb01.id = tb02.main_id
+        AND tb02.activity_user_id = #{aUid}
+        and tb02.share_user_id != 0
+        AND tb01.imp_id = #{impId}
+        AND tb01.status = 1
+        <![CDATA[  GROUP BY tb01.id ]]>
+    </select>
+    <select id="findSuccessList" resultType="ImpOrderChild">
+        SELECT
+            tb02.*
+        FROM
+            imp_order tb01,
+            imp_order_child tb02
+        WHERE
+            tb01.id = tb02.main_id
+          AND tb02.activity_user_id = #{aUid}
+          and tb02.share_user_id != 0
+          AND tb01.imp_id = #{impId}
+          AND tb01.status = 3
+        <![CDATA[ GROUP BY tb01.id ]]>
+    </select>
+    <select id="findSuccessOrderList" resultType="ImpOrderChild">
+        SELECT
+            tb02.*
+        FROM
+            imp_order tb01,
+            imp_order_child tb02
+        WHERE
+            tb01.id = tb02.main_id
+          AND tb01.imp_id = #{impId}
+          AND tb01.status = 3
+        <![CDATA[ GROUP BY tb02.id order by tb02.id desc ]]>
+    </select>
+    <select id="countActiveMemberNum" resultType="ImpOrderChild">
+        SELECT
+            tb02.*
+        FROM
+            imp_order tb01,
+            imp_order_child tb02
+        WHERE
+            tb01.id = tb02.main_id
+          AND tb01.id = #{orderId}
+          AND tb01.status = 1
+        <![CDATA[  GROUP BY tb02.id ]]>
+    </select>
+    <select id="findImpChildOrderList" resultType="ImpOrderChild">
+        SELECT
+        tb01.*
+        FROM
+        imp_order_child tb01,
+        imp_order_ext_info tb02,
+        imp_order tb03
+        <where>
+            <if test="true">
+                <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb03.id
+              and tb03.imp_id = #{impId} ]]>
+            </if>
+            <if test="nickname != null and nickname != ''">
+                <![CDATA[ AND tb01.user_nickname like concat('%',#{nickname},'%') ]]>
+            </if>
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb01.user_phone like concat('%',#{phone},'%') ]]>
+            </if>
+            <if test="sharePhone != null and sharePhone != ''">
+                <![CDATA[ AND tb01.share_user_phone like concat('%',#{sharePhone},'%') ]]>
+            </if>
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+            <if test="status != null and status != 0">
+                <![CDATA[ AND tb03.status = #{status} ]]>
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                <![CDATA[ AND tb01.main_no like concat('%',#{orderNo},'%') ]]>
+            </if>
+            <if test="startTime != null and startTime != ''">
+                <![CDATA[ AND tb03.create_time >= #{startTime}  ]]>
+            </if>
+<!--            <if test="endTime != null and endTime != ''">-->
+<!--                <![CDATA[ AND least(tb03.activity_end_time,tb03.order_expiration_time) <= #{endTime}  ]]>-->
+<!--            </if>-->
+            <if test="endTime != null and endTime != ''">
+                <![CDATA[ AND (tb03.activity_end_time <= #{endTime} OR tb03.order_expiration_time <= #{endTime}) ]]>
+            </if>
+        </where>
+#         group by tb01.id
+        order by tb01.id desc
+    </select>
+
+    <select id="findImpListByMainId" resultType="ImpOrderChild">
+        select tb01.* from imp_order_child tb01 where tb01.main_id = #{mainId} order by id desc
+    </select>
+    <select id="findHelpNumByImpIdAndUid" resultType="ImpOrderChild">
+        SELECT
+            tb02.*
+        FROM
+            imp_order tb01,
+            imp_order_child tb02
+        WHERE
+            tb01.id = tb02.main_id
+          AND tb01.imp_id = #{impId}
+          AND tb02.activity_user_id = #{uid}
+        <![CDATA[ GROUP BY tb02.id order by tb02.id desc ]]>
+    </select>
+    <select id="findOneOfLeaderByActivityUserId" resultType="ImpOrderChild">
+        select * from imp_order_child where activity_user_id = #{id} and (share_user_id = 0 or share_user_id = null)
+        order by id desc
+        limit 1
+    </select>
+    <select id="findOneOfMemberByActivityUserId" resultType="ImpOrderChild">
+        select * from imp_order_child,imp_order where imp_order_child.main_id = imp_order.id and imp_order_child.activity_user_id = #{id} and (imp_order.status = 1 or imp_order.status = 3) and (imp_order_child.share_user_id != 0 or imp_order_child.share_user_id != null)
+        order by imp_order_child.id desc
+        limit 1
+    </select>
+    <select id="findOneOfLeaderByMainId" resultType="ImpOrderChild">
+        select * from imp_order_child where main_id = #{id} and (share_user_id = 0 or share_user_id = null)
+        order by id desc
+        limit 1
+    </select>
+</mapper>

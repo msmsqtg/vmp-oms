@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.oms.mapper.ImpOrderMapper">
+    <update id="update" parameterType="ImpOrder">
+        update imp_order set update_time = now(),status = #{status},fail_remark = #{failRemark} where id = #{id}
+    </update>
+    <select id="findOneById" resultType="ImpOrder">
+        select * from imp_order where id = #{id}
+    </select>
+    <select id="findOneByImpId" resultType="ImpOrder">
+        select * from imp_order
+        where imp_id = #{impId}
+        order by id desc
+        limit 1
+    </select>
+    <select id="findOneByMainIdUid" resultType="ImpOrder">
+        select * from imp_order
+        where id = #{mainId} and activity_user_id = #{uid}
+        order by id desc
+        limit 1
+    </select>
+    <select id="findActiveSuccessListByImpId" resultType="ImpOrder">
+        select * from imp_order where imp_id = #{impId} and status in (1,3);
+    </select>
+    <select id="findActiveOneByImpIdAndUid" resultType="ImpOrder">
+        select * from imp_order where imp_id = #{impId} and activity_user_id = #{aUid} and status = 1 limit 1
+    </select>
+    <insert id="add" parameterType="ImpOrder" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_order(
+                              `imp_type`,
+                              `imp_id`,
+                              `imp_type_model`,
+                              `imp_main_data_switch`,
+                              `imp_main_data`,
+                              `fail_remark`,
+                              `activity_validity_period`,
+                              `activity_end_time`,
+                              `activity_participation_num`,
+                              `activity_user_id`,
+                              `user_profile_photo`,
+                              `user_nickname`,
+                              `user_phone`,
+                              `order_no`,
+                              `status`,
+                              `order_expiration_time`,
+                              `create_time`,
+                              `update_time`)
+        values (
+                #{impType},
+                #{impId},
+                #{impTypeModel},
+                #{impMainDataSwitch},
+                #{impMainData},
+                #{failRemark},
+                #{activityValidityPeriod},
+                #{activityEndTime},
+                #{activityParticipationNum},
+                #{activityUserId},
+                #{userProfilePhoto},
+                #{userNickname},
+                #{userPhone},
+                #{orderNo},
+                #{status},
+                #{orderExpirationTime},
+                now(),
+                now())
+    </insert>
+    <select id="findLeaderList" resultType="ImpOrder">
+        select
+            tb01.*
+        from
+            imp_order tb01,
+            imp_order_child tb02
+        where
+            tb01.imp_id = #{impId}
+          and tb02.activity_user_id = #{aUid}
+          and tb02.main_id = tb01.id
+          and tb02.share_user_id = 0
+        group by tb01.id
+        ORDER BY id desc
+    </select>
+    <select id="findActiveList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.activity_user_id = #{aUid}
+            AND tb01.imp_id = #{impId}
+            AND tb01.status = 1
+            ]]>
+        </if>
+    </select>
+    <select id="findSuccessList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.activity_user_id = #{aUid}
+            AND tb01.imp_id = #{impId}
+            AND tb01.status = 3
+            ]]>
+        </if>
+    </select>
+    <select id="findImpActiveList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.imp_id = #{impId}
+            AND tb01.status = 1
+            ]]>
+        </if>
+    </select>
+    <select id="findImpSuccessList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.imp_id = #{impId}
+            AND tb01.status = 3
+            ]]>
+        </if>
+        order by id desc
+    </select>
+    <select id="findImpOrderList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01,imp_order_ext_info tb02
+        <where>
+            <if test="true">
+                <![CDATA[ tb01.imp_id = #{impId} and tb01.id = tb02.main_id ]]>
+            </if>
+            <if test="nickname != null and nickname != ''">
+                <![CDATA[ AND tb01.user_nickname like concat('%',#{nickname},'%') ]]>
+            </if>
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb01.user_phone like concat('%',#{phone},'%') ]]>
+            </if>
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+            <if test="agentOpenid != null and agentOpenid != ''">
+                <![CDATA[ AND tb02.agent_openid like concat('%',#{agentOpenid},'%') ]]>
+            </if>
+            <if test="status != null and status != 0">
+                <![CDATA[ AND tb01.status = #{status} ]]>
+            </if>
+            <if test="activityUserId != null and activityUserId != 0">
+                <![CDATA[ AND tb01.activity_user_id = #{activityUserId} ]]>
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                <![CDATA[ AND tb01.order_no like concat('%',#{orderNo},'%') ]]>
+            </if>
+            <if test="startTime != null and startTime != ''">
+                <![CDATA[ AND tb01.create_time >= #{startTime}  ]]>
+            </if>
+            <if test="endTime != null and endTime != ''">
+                <![CDATA[ AND tb01.create_time <= #{endTime}  ]]>
+            </if>
+            <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                AND tb02.agent_org IN
+                <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                    #{orgName}
+                </foreach>
+            </if>
+        </where>
+        group by tb01.id
+        order by tb01.id desc
+    </select>
+    <select id="findLeaderListByType" resultType="ImpOrder">
+        select
+            tb01.*
+        from
+            imp_order tb01
+        where
+            tb01.imp_id = #{impId}
+          and tb01.activity_user_id = #{aUid}
+        group by tb01.id
+        ORDER BY id desc
+    </select>
+    <select id="isUserDrawOrder" resultType="java.lang.Boolean">
+        SELECT
+        CASE
+        WHEN (
+            select count(*) from imp_order tb01,imp_order_product_info tb02
+                            where
+                                tb01.id = tb02.main_id
+                              and tb02.child_id = 0
+                              and tb01.imp_id = #{impId}
+                              and tb01.activity_user_id = #{aUid}
+                              and tb01.imp_type = 3
+                              and (tb02.code_id is not null or tb02.code_id != 0)
+                              and tb02.code is not null
+        ) > 0
+        THEN FALSE
+        ELSE TRUE
+        END
+    </select>
+    <select id="isPhoneDrawOrder" resultType="java.lang.Boolean">
+        SELECT
+            CASE
+                WHEN (
+                         select count(*) from imp_order tb01,imp_order_product_info tb02
+                         where
+                             tb01.id = tb02.main_id
+                           and tb02.child_id = 0
+                           and tb01.imp_id = #{impId}
+                           and tb01.user_phone = #{phone}
+                           and tb01.imp_type = 3
+                           and (tb02.code_id is not null or tb02.code_id != 0)
+                           and tb02.code is not null
+                     ) > 0
+                    THEN FALSE
+                ELSE TRUE
+                END
+    </select>
+    <select id="findUserDrawOrder" resultType="ImpOrder">
+        select * from imp_order where imp_id = #{impId} and activity_user_id = #{aUid} and imp_type = #{activityType}
+    </select>
+    <select id="findDrawOrderList" resultType="ImpOrder">
+        SELECT
+        tb01.*
+        FROM
+        imp_order tb01
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.activity_user_id = #{aUid}
+            AND tb01.imp_id = #{impId}
+            AND tb01.imp_type = #{activityType}
+            ]]>
+        </if>
+    </select>
+    <select id="findListByImpId" resultType="ImpOrder">
+        select * from imp_order where imp_id = #{impId} and imp_type = 3
+    </select>
+    <select id="userOrderList" resultType="ImpOrder">
+        SELECT * FROM imp_order
+        WHERE
+        <if test="true">
+            <![CDATA[
+            imp_id = #{impId} and activity_user_id = #{uid} and imp_type = #{type}
+            ]]>
+        </if>
+        <if test="status != null and status != 0">
+            <![CDATA[ AND status = #{status} ]]>
+        </if>
+        order by id desc
+    </select>
+    <select id="userOrderProductList" resultType="com.vmp.oms.utils.order.FitnessWalkingUserOrderDTO">
+        SELECT
+            tb01.activity_user_id uid,
+            tb02.product_id,
+            tb01.imp_id,
+            count(tb01.id) num
+        FROM
+            imp_order tb01 left join imp_order_product_info tb02 on tb01.id = tb02.main_id
+        WHERE
+        <if test="true">
+            <![CDATA[
+            tb01.imp_id = #{impId}
+          and tb01.activity_user_id = #{uid}
+          and tb01.imp_type = #{type}
+          and tb02.product_id = #{productId}
+            ]]>
+        </if>
+        <if test="status != null and status != 0">
+            <![CDATA[ AND tb01.status = #{status} ]]>
+        </if>
+        group by tb02.product_id
+    </select>
+    <select id="findOneByOrderNo" resultType="ImpOrder">
+        select * from imp_order where order_no = #{orderNo} limit 1
+    </select>
+</mapper>

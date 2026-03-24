@@ -1,0 +1,45 @@
+spring:
+  messages:
+    encoding: UTF-8
+    basename: i18n/messages
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+# 分环境的本地基础设置（如日志文件名、Swagger开关）
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+logging:
+  config: classpath:logback-config-prod.xml
+springfox:
+  documentation:
+    swagger:
+      enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+logging:
+  config: classpath:logback-config-dev.xml
+springfox:
+  documentation:
+    swagger:
+      enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+logging:
+  config: classpath:logback-config-dev.xml
+  level:
+    root: debug
+springfox:
+  documentation:
+    swagger:
+      enabled: true

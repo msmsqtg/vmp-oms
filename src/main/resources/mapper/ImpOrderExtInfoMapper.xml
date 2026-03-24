@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.oms.mapper.ImpOrderExtInfoMapper">
+    <insert id="add" parameterType="ImpOrderExtInfo" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_order_ext_info(`agent_openid`,`main_id`,`agent_id`,`agent_code`,`agent_name`,`agent_phone`,`agent_org`,`create_time`,`update_time`)
+        values (#{agentOpenid},#{mainId},#{agentId},#{agentCode},#{agentName},#{agentPhone},#{agentOrg},now(),now())
+    </insert>
+    <select id="findOneByMainId" resultType="ImpOrderExtInfo">
+        select * from imp_order_ext_info where  main_id = #{orderId}
+    </select>
+    <select id="findOneByImpIdAndAgentId" resultType="ImpOrderExtInfo">
+        select
+            tb01.*
+        from
+            imp_order_ext_info tb01,imp_order tb02
+        where  tb01.main_id = tb02.id
+          and tb02.imp_id = #{impId}
+          and tb01.agent_openid = #{agentOpenid}
+        group by tb01.id
+        LIMIT #{limit}
+    </select>
+</mapper>

@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: vmp-oms
+  profiles:
+    active: test # 默认环境，启动参数 -Dspring.profiles.active=prod 可覆盖
+  cloud:
+    nacos:
+      config:
+        file-extension: yaml
+        group: php
+        refresh-enabled: true
+      discovery:
+        service: ${spring.application.name}
+
+---
+# 生产环境引导
+spring:
+  config:
+    activate:
+      on-profile: prod
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 172.18.167.64:8868
+      config:
+        server-addr: 172.18.167.64:8868
+        namespace: php
+        name: vmp-oms.yaml
+
+---
+# 开发环境引导
+spring:
+  config:
+    activate:
+      on-profile: dev
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 10.10.10.144:8868
+      config:
+        server-addr: 10.10.10.144:8868
+        namespace: 08a867f3-8822-4dc7-8574-c6e5e2e0b6f9
+        name: vmp-oms.yaml
+
+---
+# 测试环境引导
+spring:
+  config:
+    activate:
+      on-profile: test
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 175.178.185.225:8848
+        namespace: 66edb1b0-110e-49b3-a158-e4cb645c7a83
+        username: nacos
+        password: w8b8ks7z7
+      config:
+        server-addr: 175.178.185.225:8848
+        namespace: 66edb1b0-110e-49b3-a158-e4cb645c7a83
+        username: nacos
+        password: w8b8ks7z7
+        name: vmp-oms.yaml

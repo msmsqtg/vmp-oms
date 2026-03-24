@@ -1,0 +1,670 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.vmp.oms.mapper.ImpOrderProductInfoMapper">
+    <insert id="add" parameterType="ImpOrderProductInfo" keyProperty="id" useGeneratedKeys="true">
+        insert into imp_order_product_info(
+                                           `code_id`,
+                                           `code`,
+                                           `num`,
+                                           `main_id`,
+                                           `child_id`,
+                                           `product_id`,
+                                           `product_imp_type`,
+                                           `product_type`,
+                                           `product_name`,
+                                           `product_price`,
+                                           `sale_price`,
+                                           `product_stock`,
+                                           `ship_switch`,
+                                           `ship_status`,
+                                           `write_off_status`,
+                                           `write_off_time`,
+                                           `product_img`,
+                                           `activity_user_id`,
+                                           `create_time`,
+                                           `update_time`,
+                                           `write_off_type`,
+                                           `write_off_no`,
+                                           `amount`,
+                                           `validity_period_start`,
+                                           `validity_period_end`,
+                                           `supply_chain_spu_id`,
+                                           `exchange_status`)
+        values (
+                #{codeId},
+                #{code},
+                #{num},
+                #{mainId},
+                #{childId},
+                #{productId},
+                #{productImpType},
+                #{productType},
+                #{productName},
+                #{productPrice},
+                #{salePrice},
+                #{productStock},
+                #{shipSwitch},
+                #{shipStatus},
+                #{writeOffStatus},
+                #{writeOffTime},
+                #{productImg},
+                #{activityUserId},
+                now(),
+                now(),
+                #{writeOffType},
+                #{writeOffNo},
+                #{amount},
+                #{validityPeriodStart},
+                #{validityPeriodEnd},
+                #{supplyChainSpuId},
+                #{exchangeStatus})
+    </insert>
+    <select id="findOneByMainId" resultType="ImpOrderProductInfo">
+        select * from imp_order_product_info where  main_id = #{orderId} and child_id = 0 limit 1
+    </select>
+    <select id="findOneByChildId" resultType="ImpOrderProductInfo">
+        select * from imp_order_product_info where  child_id = #{childId} limit 1
+    </select>
+    <select id="findOneByMainIdChildId" resultType="ImpOrderProductInfo">
+        select * from imp_order_product_info where  main_id = #{mainId} and child_id = #{childId} limit 1
+    </select>
+    <select id="findListByImpIdUid" resultType="ImpOrderProductInfo">
+        select
+            tb01.*
+        from
+            imp_order_product_info tb01,imp_order tb02
+        where  tb01.main_id = tb02.id
+          and tb02.imp_id = #{impId}
+          and tb01.activity_user_id = #{uid}
+        group by tb01.id
+        ORDER BY tb01.id desc
+    </select>
+    <select id="findListByImpIdAgentOpenid" resultType="ImpOrderProductInfo">
+        select
+            tb01.*
+        from
+            imp_order_product_info tb01,imp_order tb02,imp_order_ext_info tb03
+        where  tb01.main_id = tb02.id
+          and tb02.id = tb03.main_id
+          and tb02.imp_id = #{impId}
+          and tb01.ship_switch = 2
+          and tb03.agent_openid = #{agentOpenid}
+            <if test="writeOffStatus != null and writeOffStatus != 0">
+                <![CDATA[ AND tb01.write_off_status = #{writeOffStatus} ]]>
+            </if>
+        group by tb01.id
+        ORDER BY tb01.id desc
+    </select>
+    <select id="findOneById" resultType="ImpOrderProductInfo">
+        select * from imp_order_product_info where  id = #{id} limit 1
+    </select>
+    <update id="updateVirtualInfo" parameterType="ImpOrderProductInfo">
+        update imp_order_product_info set
+                                          update_time = now(),
+                                          exchange_status = #{exchangeStatus},
+                                          supply_chain_order_no = #{supplyChainOrderNo},
+                                          exchange_time = now()
+        where id = #{id}
+    </update>
+    <update id="update" parameterType="ImpOrderProductInfo">
+        update imp_order_product_info set
+                                          update_time = now(),
+                                          ship_switch = #{shipSwitch},
+                                          ship_status = #{shipStatus},
+                                          write_off_no = #{writeOffNo},
+                                          write_off_status = #{writeOffStatus},
+                                          write_off_time = #{writeOffTime},
+                                          write_off_phone = #{writeOffPhone}
+                                      where id = #{id}
+    </update>
+    <update id="updateProduct" parameterType="ImpOrderProductInfo">
+        update imp_order_product_info set
+                                          update_time = now(),
+                                          delivery_time = now(),
+                                          product_id = #{productId},
+                                          product_imp_type = #{productImpType},
+                                          product_type = #{productType},
+                                          product_name = #{productName},
+                                          product_price = #{productPrice},
+                                          sale_price = #{salePrice},
+                                          product_stock = #{productStock},
+                                          product_img = #{productImg},
+                                          prize_level = #{prizeLevel},
+                                          custome_prize_name = #{customePrizeName}
+        where id = #{id}
+    </update>
+    <update id="updateWriteOffNo" parameterType="ImpOrderProductInfo">
+        update imp_order_product_info set
+                                          update_time = now(),
+                                          write_off_no = #{writeOffNo}
+        where id = #{id}
+    </update>
+    <select id="findImpProductList" resultType="ImpOrderProductInfo">
+        SELECT
+        tb01.id,
+        tb01.activity_user_id,
+        tb01.main_id,
+        tb01.child_id,
+        tb01.num,
+        tb01.product_id,
+        tb01.product_imp_type,
+        tb01.product_type,
+        tb01.product_name,
+        tb01.product_price,
+        tb01.sale_price,
+        tb01.product_stock,
+        tb01.product_img,
+        tb01.ship_switch,
+        tb01.ship_status,
+        tb01.write_off_phone,
+        tb01.write_off_no,
+        tb01.write_off_status,
+        tb01.write_off_time,
+        tb04.create_time,
+        tb01.update_time,
+        tb01.delete_time
+        FROM
+            imp_order_product_info tb01,
+            imp_order_ext_info tb02,
+            imp_order tb04
+        <where>
+            <if test="true">
+                <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 1
+              and tb04.status = 3
+              and tb04.imp_id = #{impId} ]]>
+            </if>
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb04.user_phone like concat('%',#{phone},'%') ]]>
+            </if>
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+            <if test="status != null and status != 0">
+                <![CDATA[ AND tb01.write_off_status = #{status} ]]>
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+            </if>
+            <if test="productName != null and productName != ''">
+                <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+            </if>
+            <if test="startTime != null and startTime != ''">
+                <![CDATA[ AND tb04.create_time >= #{startTime}  ]]>
+            </if>
+            <if test="endTime != null and endTime != ''">
+                <![CDATA[ AND tb04.create_time <= #{endTime}  ]]>
+            </if>
+            <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                AND tb02.agent_org IN
+                <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                    #{orgName}
+                </foreach>
+            </if>
+        </where>
+        group by tb01.id
+
+
+        UNION ALL
+
+        SELECT
+        tb01.id,
+        tb01.activity_user_id,
+        tb01.main_id,
+        tb01.child_id,
+        tb01.num,
+        tb01.product_id,
+        tb01.product_imp_type,
+        tb01.product_type,
+        tb01.product_name,
+        tb01.product_price,
+        tb01.sale_price,
+        tb01.product_stock,
+        tb01.product_img,
+        tb01.ship_switch,
+        tb01.ship_status,
+        tb01.write_off_phone,
+        tb01.write_off_no,
+        tb01.write_off_status,
+        tb01.write_off_time,
+        tb03.create_time,
+        tb01.update_time,
+        tb01.delete_time
+        FROM
+        imp_order_product_info tb01,
+        imp_order_ext_info tb02,
+        imp_order_child tb03,
+        imp_order tb04
+        <where>
+            <if test="true">
+                <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb03.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 2
+              and tb01.ship_switch = 2
+              and tb04.imp_id = #{impId} ]]>
+            </if>
+            <if test="phone != null and phone != ''">
+                <![CDATA[ AND tb03.user_phone like concat('%',#{phone},'%') ]]>
+            </if>
+            <if test="agentCode != null and agentCode != ''">
+                <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+            </if>
+            <if test="status != null and status != 0">
+                <![CDATA[ AND tb01.write_off_status = #{status} ]]>
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+            </if>
+            <if test="productName != null and productName != ''">
+                <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+            </if>
+            <if test="startTime != null and startTime != ''">
+                <![CDATA[ AND tb03.create_time >= #{startTime}  ]]>
+            </if>
+            <if test="endTime != null and endTime != ''">
+                <![CDATA[ AND tb03.create_time <= #{endTime}  ]]>
+            </if>
+            <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                AND tb02.agent_org IN
+                <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                    #{orgName}
+                </foreach>
+            </if>
+        </where>
+        group by tb01.id
+
+        order by id desc
+    </select>
+
+    <select id="findImpProductListTypeTwo" resultType="ImpOrderProductInfo">
+        <choose>
+            <when test="impType != null and impType == 1">
+                SELECT
+                tb01.id,
+                tb01.activity_user_id,
+                tb01.main_id,
+                tb01.child_id,
+                tb01.num,
+                tb01.product_id,
+                tb01.product_imp_type,
+                tb01.product_type,
+                tb01.product_name,
+                tb01.product_price,
+                tb01.sale_price,
+                tb01.product_stock,
+                tb01.product_img,
+                tb01.ship_switch,
+                tb01.ship_status,
+                tb01.write_off_phone,
+                tb01.write_off_no,
+                tb01.write_off_status,
+                tb01.write_off_time,
+                tb04.create_time,
+                tb01.update_time,
+                tb01.delete_time
+                FROM
+                imp_order_product_info tb01,
+                imp_order_ext_info tb02,
+                imp_order tb04
+                <where>
+                    <if test="true">
+                        <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 1
+              and tb04.imp_id = #{impId} ]]>
+                    </if>
+                    <if test="phone != null and phone != ''">
+                        <![CDATA[ AND tb04.user_phone like concat('%',#{phone},'%') ]]>
+                    </if>
+                    <if test="agentCode != null and agentCode != ''">
+                        <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+                    </if>
+                    <if test="status != null and status != 0">
+                        <![CDATA[ AND tb04.status = #{status} ]]>
+                    </if>
+                    <if test="orderNo != null and orderNo != ''">
+                        <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+                    </if>
+                    <if test="productName != null and productName != ''">
+                        <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+                    </if>
+                    <if test="startTime != null and startTime != ''">
+                        <![CDATA[ AND tb04.create_time >= #{startTime}  ]]>
+                    </if>
+                    <if test="endTime != null and endTime != ''">
+                        <![CDATA[ AND tb04.create_time <= #{endTime}  ]]>
+                    </if>
+                    <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                        AND tb02.agent_org IN
+                        <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                            #{orgName}
+                        </foreach>
+                    </if>
+                </where>
+                group by tb01.id
+
+                order by id desc
+            </when>
+            <when test="impType != null and impType == 2">
+                SELECT
+                tb01.id,
+                tb01.activity_user_id,
+                tb01.main_id,
+                tb01.child_id,
+                tb01.num,
+                tb01.product_id,
+                tb01.product_imp_type,
+                tb01.product_type,
+                tb01.product_name,
+                tb01.product_price,
+                tb01.sale_price,
+                tb01.product_stock,
+                tb01.product_img,
+                tb01.ship_switch,
+                tb01.ship_status,
+                tb01.write_off_phone,
+                tb01.write_off_no,
+                tb01.write_off_status,
+                tb01.write_off_time,
+                tb03.create_time,
+                tb01.update_time,
+                tb01.delete_time
+                FROM
+                imp_order_product_info tb01,
+                imp_order_ext_info tb02,
+                imp_order_child tb03,
+                imp_order tb04
+                <where>
+                    <if test="true">
+                        <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb03.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 2
+              and tb04.imp_id = #{impId} ]]>
+                    </if>
+                    <if test="phone != null and phone != ''">
+                        <![CDATA[ AND tb03.user_phone like concat('%',#{phone},'%') ]]>
+                    </if>
+                    <if test="agentCode != null and agentCode != ''">
+                        <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+                    </if>
+                    <if test="status != null and status != 0">
+                        <![CDATA[ AND tb04.status = #{status} ]]>
+                    </if>
+                    <if test="orderNo != null and orderNo != ''">
+                        <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+                    </if>
+                    <if test="productName != null and productName != ''">
+                        <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+                    </if>
+                    <if test="startTime != null and startTime != ''">
+                        <![CDATA[ AND tb03.create_time >= #{startTime}  ]]>
+                    </if>
+                    <if test="endTime != null and endTime != ''">
+                        <![CDATA[ AND tb03.create_time <= #{endTime}  ]]>
+                    </if>
+                    <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                        AND tb02.agent_org IN
+                        <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                            #{orgName}
+                        </foreach>
+                    </if>
+                </where>
+                group by tb01.id
+
+                order by id desc
+            </when>
+            <when test="impType != null and impType == 4">
+                SELECT
+                tb01.id,
+                tb01.activity_user_id,
+                tb01.main_id,
+                tb01.child_id,
+                tb01.num,
+                tb01.product_id,
+                tb01.product_imp_type,
+                tb01.product_type,
+                tb01.product_name,
+                tb01.product_price,
+                tb01.sale_price,
+                tb01.product_stock,
+                tb01.product_img,
+                tb01.ship_switch,
+                tb01.ship_status,
+                tb01.write_off_phone,
+                tb01.write_off_no,
+                tb01.write_off_status,
+                tb01.write_off_time,
+                tb04.create_time,
+                tb01.update_time,
+                tb01.delete_time,
+                tb01.amount,
+                tb01.exchange_time,
+                tb01.exchange_status,
+                tb01.supply_chain_order_no,
+                tb01.supply_chain_spu_id
+                FROM
+                imp_order_product_info tb01,
+                imp_order_ext_info tb02,
+                imp_order tb04
+                <where>
+                    <if test="true">
+                        <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 4
+              and tb04.imp_id = #{impId} ]]>
+                    </if>
+                    <if test="phone != null and phone != ''">
+                        <![CDATA[ AND tb04.user_phone like concat('%',#{phone},'%') ]]>
+                    </if>
+                    <if test="agentCode != null and agentCode != ''">
+                        <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+                    </if>
+                    <if test="status != null and status != 0">
+                        <![CDATA[ AND tb04.status = #{status} ]]>
+                    </if>
+                    <if test="writeOffStatus != null and writeOffStatus != 0">
+                        <![CDATA[ AND tb01.write_off_status = #{writeOffStatus} ]]>
+                    </if>
+                    <if test="orderNo != null and orderNo != ''">
+                        <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+                    </if>
+                    <if test="productName != null and productName != ''">
+                        <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+                    </if>
+                    <if test="startTime != null and startTime != ''">
+                        <![CDATA[ AND tb04.create_time >= #{startTime}  ]]>
+                    </if>
+                    <if test="endTime != null and endTime != ''">
+                        <![CDATA[ AND tb04.create_time <= #{endTime}  ]]>
+                    </if>
+                    <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                        AND tb02.agent_org IN
+                        <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                            #{orgName}
+                        </foreach>
+                    </if>
+                    <if test="exchangeStatus != null and exchangeStatus != 0">
+                        <![CDATA[ AND tb01.exchange_status = #{exchangeStatus} ]]>
+                    </if>
+                    <if test="productType != null and productType != 0">
+                        <![CDATA[ AND tb01.product_type = #{productType} ]]>
+                    </if>
+                    <if test="exchangeNo != null and exchangeNo != ''">
+                        <![CDATA[ AND tb01.supply_chain_order_no like concat('%',#{exchangeNo},'%') ]]>
+                    </if>
+                </where>
+                group by tb01.id
+
+                order by id desc
+            </when>
+            <otherwise>
+                SELECT
+                tb01.id,
+                tb01.activity_user_id,
+                tb01.main_id,
+                tb01.child_id,
+                tb01.num,
+                tb01.product_id,
+                tb01.product_imp_type,
+                tb01.product_type,
+                tb01.product_name,
+                tb01.product_price,
+                tb01.sale_price,
+                tb01.product_stock,
+                tb01.product_img,
+                tb01.ship_switch,
+                tb01.ship_status,
+                tb01.write_off_phone,
+                tb01.write_off_no,
+                tb01.write_off_status,
+                tb01.write_off_time,
+                tb04.create_time,
+                tb01.update_time,
+                tb01.delete_time
+                FROM
+                imp_order_product_info tb01,
+                imp_order_ext_info tb02,
+                imp_order tb04
+                <where>
+                    <if test="true">
+                        <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 1
+              and tb04.imp_id = #{impId} ]]>
+                    </if>
+                    <if test="phone != null and phone != ''">
+                        <![CDATA[ AND tb04.user_phone like concat('%',#{phone},'%') ]]>
+                    </if>
+                    <if test="agentCode != null and agentCode != ''">
+                        <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+                    </if>
+                    <if test="status != null and status != 0">
+                        <![CDATA[ AND tb04.status = #{status} ]]>
+                    </if>
+                    <if test="orderNo != null and orderNo != ''">
+                        <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+                    </if>
+                    <if test="productName != null and productName != ''">
+                        <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+                    </if>
+                    <if test="startTime != null and startTime != ''">
+                        <![CDATA[ AND tb04.create_time >= #{startTime}  ]]>
+                    </if>
+                    <if test="endTime != null and endTime != ''">
+                        <![CDATA[ AND tb04.create_time <= #{endTime}  ]]>
+                    </if>
+                    <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                        AND tb02.agent_org IN
+                        <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                            #{orgName}
+                        </foreach>
+                    </if>
+                </where>
+                group by tb01.id
+
+                UNION ALL
+
+                SELECT
+                tb01.id,
+                tb01.activity_user_id,
+                tb01.main_id,
+                tb01.child_id,
+                tb01.num,
+                tb01.product_id,
+                tb01.product_imp_type,
+                tb01.product_type,
+                tb01.product_name,
+                tb01.product_price,
+                tb01.sale_price,
+                tb01.product_stock,
+                tb01.product_img,
+                tb01.ship_switch,
+                tb01.ship_status,
+                tb01.write_off_phone,
+                tb01.write_off_no,
+                tb01.write_off_status,
+                tb01.write_off_time,
+                tb03.create_time,
+                tb01.update_time,
+                tb01.delete_time
+                FROM
+                imp_order_product_info tb01,
+                imp_order_ext_info tb02,
+                imp_order_child tb03,
+                imp_order tb04
+                <where>
+                    <if test="true">
+                        <![CDATA[  tb01.main_id = tb02.main_id
+              and tb01.main_id = tb03.main_id
+              and tb01.main_id = tb04.id
+              and tb01.product_imp_type = 2
+              and tb04.imp_id = #{impId} ]]>
+                    </if>
+                    <if test="phone != null and phone != ''">
+                        <![CDATA[ AND tb03.user_phone like concat('%',#{phone},'%') ]]>
+                    </if>
+                    <if test="agentCode != null and agentCode != ''">
+                        <![CDATA[ AND tb02.agent_code like concat('%',#{agentCode},'%') ]]>
+                    </if>
+                    <if test="status != null and status != 0">
+                        <![CDATA[ AND tb04.status = #{status} ]]>
+                    </if>
+                    <if test="orderNo != null and orderNo != ''">
+                        <![CDATA[ AND tb04.order_no like concat('%',#{orderNo},'%') ]]>
+                    </if>
+                    <if test="productName != null and productName != ''">
+                        <![CDATA[ AND tb01.product_name like concat('%',#{productName},'%') ]]>
+                    </if>
+                    <if test="startTime != null and startTime != ''">
+                        <![CDATA[ AND tb03.create_time >= #{startTime}  ]]>
+                    </if>
+                    <if test="endTime != null and endTime != ''">
+                        <![CDATA[ AND tb03.create_time <= #{endTime}  ]]>
+                    </if>
+                    <if test="agentOrgNames != null and !agentOrgNames.isEmpty()">
+                        AND tb02.agent_org IN
+                        <foreach collection="agentOrgNames" item="orgName" open="(" close=")" separator=",">
+                            #{orgName}
+                        </foreach>
+                    </if>
+                </where>
+                group by tb01.id
+
+                order by id desc
+            </otherwise>
+        </choose>
+    </select>
+    <select id="findCodeListByImpIdAndProductId" resultType="java.lang.String">
+        select
+            distinct tb02.code
+        from
+            imp_order tb01,
+            imp_order_product_info tb02
+        where
+            tb01.id = tb02.main_id
+          and tb01.imp_id = #{impId}
+          and tb02.product_id = #{productId}
+    </select>
+    <select id="findOrderProInfoByImpIdAndOrderId" resultType="ImpOrderProductInfo">
+        select
+            tb01.*
+        from
+            imp_order_product_info tb01,imp_order tb02
+        where  tb01.main_id = tb02.id
+          and tb02.imp_id = #{impId}
+          and tb01.ship_switch = 2
+          and tb01.id = #{orderId}
+        limit 1
+    </select>
+    <select id="findProductListByMainId" resultType="ImpOrderProductInfo">
+        select
+            *
+        from
+            imp_order_product_info
+        where  main_id =  #{mainId}
+        ORDER BY id desc
+    </select>
+</mapper>
