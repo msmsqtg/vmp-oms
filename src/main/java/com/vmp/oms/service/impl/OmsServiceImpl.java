@@ -760,6 +760,7 @@ public class OmsServiceImpl implements OmsService {
 
     @Override
     public void teamPurchaseUpCheck(long impId, long uid, long productId) {
+        logger.info("开团校验参数:{},{},{}",impId,uid,productId);
         //活动状态校验
         teamActivityCheck(impId);
         //组团资格校验
@@ -1334,38 +1335,31 @@ public class OmsServiceImpl implements OmsService {
             //代理人信息维护
             long agentId = info.getAgentId();
             long agentActivityId = info.getAgentActivityId();
-            GetAgentInfoByIdReq.Builder agentReq = GetAgentInfoByIdReq.newBuilder();
+            GetAgentInfoByUidReq.Builder agentReq = GetAgentInfoByUidReq.newBuilder();
             agentReq.setAgentId(agentId);
             agentReq.setAgentActivityId(agentActivityId);
-            agentReq.setType(2);
-            PageHelper.clearPage();
-            GetAgentInfoByIdResp.Builder agentRes = adminBlockingStub.getAgentInfoById(agentReq.build()).toBuilder();
-            if(agentRes.getCode()!= 0){
+            GetAgentInfoByUidResp.Builder agentRes = umsBlockingStub.getAgentInfoByUid(agentReq.build()).toBuilder();
+            if(agentRes.getCode()!=0){
                 throw new RuntimeException(agentRes.getMsg());
             }
-            AgentInfoDTO.Builder agentInfo = agentRes.getData().toBuilder();
+            AgentInfoData.Builder agentInfo = agentRes.getData().toBuilder();
             ImpOrderExtInfo ext = new ImpOrderExtInfo();
             ext.setMainId(mainId);
             ext.setAgentId(info.getAgentId());
-            String agentCode = agentInfo.getNumericWord();
-            String agentName = agentInfo.getName();
-            String agentPhone = agentInfo.getPhone();
-            String agentOrg = agentInfo.getOrganizationName();
-            String agentOpenid = agentInfo.getOpenid();
-            if(!StringUtils.isNullOrBlank(agentCode)){
-                ext.setAgentCode(agentCode);
+            if(!StringUtils.isNullOrBlank(agentInfo.getNumericWord())){
+                ext.setAgentCode(agentInfo.getNumericWord());
             }
-            if(!StringUtils.isNullOrBlank(agentName)){
-                ext.setAgentName(agentName);
+            if(!StringUtils.isNullOrBlank(agentInfo.getName())){
+                ext.setAgentName(agentInfo.getName());
             }
-            if(!StringUtils.isNullOrBlank(agentPhone)){
-                ext.setAgentPhone(agentPhone);
+            if(!StringUtils.isNullOrBlank(agentInfo.getPhone())){
+                ext.setAgentPhone(agentInfo.getPhone());
             }
-            if(!StringUtils.isNullOrBlank(agentOrg)){
-                ext.setAgentOrg(agentOrg);
+            if(!StringUtils.isNullOrBlank(agentInfo.getOrganizationName())){
+                ext.setAgentOrg(agentInfo.getOrganizationName());
             }
-            if(!StringUtils.isNullOrBlank(agentOpenid)){
-                ext.setAgentOpenid(agentOpenid);
+            if(!StringUtils.isNullOrBlank(agentInfo.getOpenid())) {
+                ext.setAgentOpenid(agentInfo.getOpenid());
             }
             impOrderExtInfoMapper.add(ext);//没有分享人说明是组团,维护代理人信息
             //开团奖品表

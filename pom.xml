@@ -191,7 +191,7 @@
     </dependencies>
 
     <build>
-        <finalName>imp-oms</finalName>
+        <finalName>vmp-oms</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
